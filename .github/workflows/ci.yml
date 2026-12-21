@@ -42,7 +42,7 @@ jobs:
 
       - name: Build and Push Docker Image via MLflow
         env:
-          IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/student-performance-model:latest
+          IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/msml_submission:latest
         run: |
           MODEL_URI=$(find mlruns -type d -name "model" | head -n 1)
           echo "Found model at: $MODEL_URI"
