@@ -44,7 +44,11 @@ jobs:
         env:
           IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/msml_submission:latest
         run: |
-          MODEL_URI=$(find mlruns -type d -name "model" | head -n 1)
+          MODEL_URI=$(dirname "$(find mlruns -type f -name 'MLmodel' | head -n 1)")
           echo "Found model at: $MODEL_URI"
-          mlflow models build-docker -m "$MODEL_URI" -n "$IMAGE_NAME" --enable-mlserver
+
+          mlflow models generate-dockerfile -m "$MODEL_URI" -d docker_build
+          sed -i 's|https://bootstrap.pypa.io/get-pip.py|https://bootstrap.pypa.io/pip/3.9/get-pip.py|g' docker_build/Dockerfile
+
+          docker build -t "$IMAGE_NAME" docker_build
           docker push "$IMAGE_NAME"
